@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Bot draaien
-        run: python bot.py --test-notify
+        run: python bot.py --once
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Onthoud geziene advertenties
