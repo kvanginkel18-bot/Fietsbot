@@ -1,0 +1,90 @@
+{
+  "queries": [
+    "full suspension mountainbike",
+    "fully mountainbike",
+    "enduro mountainbike",
+    "trail mountainbike",
+    "carbon mountainbike full suspension",
+    "santa cruz mountainbike"
+  ],
+  "sources": [
+    {
+      "name": "Marktplaats",
+      "base": "https://www.marktplaats.nl",
+      "l1_category_id": 445
+    },
+    {
+      "name": "2dehands",
+      "base": "https://www.2dehands.be",
+      "l1_category_id": 445
+    }
+  ],
+  "browse_category": true,
+  "category_slug": "fietsen-en-brommers",
+  "exclude_url_parts": [
+    "onderdelen",
+    "elektrische",
+    "brommer",
+    "scooter",
+    "kinderfiets"
+  ],
+  "include_url_parts": [
+    "mountainbike",
+    "racefiets",
+    "gravel",
+    "sportfiets"
+  ],
+  "include_words": [
+    "gravel",
+    "mtb",
+    "mountainbike",
+    "racefiets",
+    "fully",
+    "enduro"
+  ],
+  "pages_per_query": 12,
+  "min_discount_eur": 200,
+  "min_discount_pct": 10,
+  "max_notifications_per_run": 10,
+  "min_price_eur": 600,
+  "max_price_eur": 1500,
+  "min_comparables": 5,
+  "poll_minutes": 5,
+  "exclude_words": [
+    "kinder",
+    "meisjes",
+    "jongens",
+    "gezocht",
+    "gevraagd",
+    "onderdelen",
+    "kapot",
+    "defect",
+    "ruil",
+    "elektrisch",
+    "e-bike",
+    "ebike",
+    "frameset",
+    "alleen frame",
+    "los frame",
+    "framekit",
+    "trainer",
+    "rollen",
+    "helm",
+    "schoenen",
+    "kleding",
+    "fietsdrager",
+    "zwift"
+  ],
+  "reference_prices": {},
+  "extra_params": {},
+  "notify_existing_on_first_run": false,
+  "ntfy": {
+    "server": "https://ntfy.sh",
+    "topic": "",
+    "token": ""
+  },
+  "telegram": {
+    "token": "",
+    "chat_id": ""
+  }
+}
