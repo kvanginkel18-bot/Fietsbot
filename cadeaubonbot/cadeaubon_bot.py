@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Meldt cadeaubonnen op Marktplaats die onder de opbrengst bij wissel.nl liggen.
+"""Meldt cadeaubonnen op Marktplaats (NL) en 2dehands (BE) die onder de opbrengst bij wissel.nl liggen.
 
 Start:  python3 cadeaubon_bot.py          (blijft draaien)
 Test:   python3 cadeaubon_bot.py --test   (stuurt een proefmelding)
@@ -22,6 +22,8 @@ MERKEN = {
 }
 MIN_WINST = 5.00       # euro
 CONTROLE_ELKE = 300    # seconden; niet lager zetten
+SITES = {"Marktplaats": "https://www.marktplaats.nl", "2dehands": "https://www.2dehands.be"}
+ZOEKWOORDEN = {"Marktplaats": ["cadeaubon"], "2dehands": ["cadeaubon", "bon cadeau"]}  # NL en FR
 # ----------------------------------------------
 
 GEZIEN = Path(__file__).with_name("gezien.json")
@@ -30,7 +32,7 @@ BEDRAG = re.compile(
     r"|(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:,-\s*)?(?:€|euro\b|eur\b)"
     r"|(?:t\.?w\.?v\.?|waarde(?: van)?)\s*:?\s*€?\s*(\d{1,4}(?:[.,]\d{1,2})?)",
     re.I)
-OVERSLAAN = re.compile(r"gezocht|inkoop|wij kopen|korting(?:s)?(?:bon|code)|spaarzegel|\b\d+\s*x\b", re.I)
+OVERSLAAN = re.compile(r"gezocht|inkoop|wij kopen|cherche|korting(?:s)?(?:bon|code)|spaarzegel|\b\d+\s*x\b", re.I)
 
 
 def bedragen(tekst):
@@ -38,7 +40,7 @@ def bedragen(tekst):
             for m in BEDRAG.finditer(tekst)}
 
 
-def beoordeel(ad):
+def beoordeel(ad, basis=SITES["Marktplaats"]):
     """Geeft een dict terug als de advertentie winst lijkt te geven, anders None."""
     titel = ad.get("title", "")
     tekst = titel + " " + ad.get("description", "")
@@ -61,13 +63,13 @@ def beoordeel(ad):
         return None
     return {"merk": merken[0], "waarde": waarde, "prijs": vraagprijs, "winst": winst,
             "verdacht": vraagprijs < 0.5 * waarde,
-            "url": "https://www.marktplaats.nl" + ad.get("vipUrl", "")}
+            "url": basis + ad.get("vipUrl", "")}
 
 
-def zoek(merk):
-    q = urllib.parse.urlencode({"query": f"{merk} cadeaubon", "limit": 30,
+def zoek(site, vraag):
+    q = urllib.parse.urlencode({"query": vraag, "limit": 30,
                                 "sortBy": "SORT_INDEX", "sortOrder": "DECREASING"})
-    req = urllib.request.Request("https://www.marktplaats.nl/lrp/api/search?" + q,
+    req = urllib.request.Request(SITES[site] + "/lrp/api/search?" + q,
                                  headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
         return json.load(r)["listings"]
@@ -82,17 +84,22 @@ def meld(titel, tekst, url=None):
     urllib.request.urlopen(req, timeout=20).close()
 
 
+def zoekopdrachten():
+    return [(site, f"{merk} {woord}") for site, woorden in ZOEKWOORDEN.items()
+            for woord in woorden for merk in MERKEN]
+
+
 def ronde(gezien):
     fouten = 0
-    for merk in MERKEN:
+    for site, vraag in zoekopdrachten():
         try:
-            for ad in zoek(merk):
+            for ad in zoek(site, vraag):
                 item = ad.get("itemId")
                 if not item or item in gezien:
                     continue
-                t = beoordeel(ad)
+                t = beoordeel(ad, SITES[site])
                 if t:
-                    tekst = (f"{t['merk']}: bon EUR {t['waarde']:.2f} voor EUR {t['prijs']:.2f}, "
+                    tekst = (f"{t['merk']} op {site}: bon EUR {t['waarde']:.2f} voor EUR {t['prijs']:.2f}, "
                              f"geschatte winst EUR {t['winst']:.2f}")
                     if t["verdacht"]:
                         tekst += "\nLET OP: onder de helft van de waarde, grote kans op oplichting."
@@ -101,7 +108,7 @@ def ronde(gezien):
                 gezien.add(item)  # pas na een gelukte melding
         except Exception as e:
             fouten += 1
-            print(f"Fout bij {merk}: {e}", file=sys.stderr)
+            print(f"Fout bij {site} '{vraag}': {e}", file=sys.stderr)
         time.sleep(3)
     return fouten
 
@@ -118,5 +125,5 @@ if __name__ == "__main__":
         fouten = ronde(gezien)
         GEZIEN.write_text(json.dumps(sorted(gezien)))
         if "--once" in sys.argv:
-            sys.exit(1 if fouten == len(MERKEN) else 0)  # alles mislukt = rood op GitHub
+            sys.exit(1 if fouten == len(zoekopdrachten()) else 0)  # alles mislukt = rood op GitHub
         time.sleep(CONTROLE_ELKE)
