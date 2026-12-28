@@ -1,0 +1,30 @@
+name: cadeaubon-bot
+on:
+  schedule:
+    - cron: "7,37 * * * *"   # elke 30 minuten
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Alleen een proefmelding sturen"
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: cadeaubon-bot
+jobs:
+  zoek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: cadeaubonbot
+    env:
+      NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: cadeaubonbot/gezien.json
+          key: gezien-${{ github.run_id }}
+          restore-keys: gezien-
+      - run: python3 cadeaubon_bot.py ${{ inputs.test && '--test' || '--once' }}
