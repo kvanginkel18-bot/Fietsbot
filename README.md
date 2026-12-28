@@ -2,8 +2,8 @@
 
 | Map | Wat | Automatische taak |
 | --- | --- | --- |
-| `fietsbot/` | Sportfietsen onder marktwaarde | `.github/workflows/bot.yml`, elke 10 minuten |
-| `cadeaubonbot/` | Cadeaubonnen (Marktplaats en 2dehands) met winst via wissel.nl | `.github/workflows/cadeaubonbot.yml`, elke 30 minuten |
+| `fietsbot/` | Sportfietsen onder marktwaarde | `.github/workflows/bot.yml`, elke 5 minuten |
+| `cadeaubonbot/` | Cadeaubonnen (Marktplaats en 2dehands) met winst via wissel.nl | `.github/workflows/cadeaubonbot.yml`, elke 5 minuten |
 
 Beide sturen meldingen naar de ntfy-naam in de secret `NTFY_TOPIC`.
 De taken staan in `.github/workflows`, omdat GitHub ze alleen daar uitvoert.
